@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>おさんぽ | 中古カメラ・交換レンズの仕入れ・販売</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&family=Noto+Serif+JP:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cam: {
+                            dark:    '#141c1a',
+                            darker:  '#0d1210',
+                            sage:    '#3d5244',
+                            gold:    '#c9a96e',
+                            goldlt:  '#e0c99a',
+                            golddim: '#9a7a4a',
+                            cream:   '#f8f5ef',
+                            ivory:   '#f2ede4',
+                            charcoal:'#252e2b',
+                            mist:    '#8a9490',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        serif:   ['"Noto Serif JP"', 'serif'],
+                        sans:    ['Montserrat', '"Noto Serif JP"', 'sans-serif'],
+                    },
+                    letterSpacing: {
+                        ultra: '0.25em',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =============================================
+           グローバルスタイル
+        ============================================= */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: #f8f5ef;
+            color: #252e2b;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background-color: #c9a96e;
+            color: #141c1a;
+        }
+
+        /* =============================================
+           スクロールアニメーション
+        ============================================= */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* =============================================
+           ノイズテクスチャ（高級感演出）
+        ============================================= */
+        .noise::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* =============================================
+           ゴールドライン装飾
+        ============================================= */
+        .gold-line {
+            display: block;
+            width: 40px;
+            height: 1px;
+            background: linear-gradient(90deg, #c9a96e, transparent);
+        }
+
+        /* =============================================
+           ヘッダー
+        ============================================= */
+        #main-header {
+            transition: background-color 0.4s ease, box-shadow 0.4s ease, padding 0.4s ease;
+        }
+        #main-header.scrolled {
+            background-color: rgba(20, 28, 26, 0.97) !important;
+            box-shadow: 0 1px 40px rgba(0,0,0,0.35);
+        }
+
+        /* =============================================
+           ナビゲーションリンクのアンダーライン
+        ============================================= */
+        .nav-link {
+            position: relative;
+            padding-bottom: 2px;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: #c9a96e;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        /* =============================================
+           ヒーローセクション
+        ============================================= */
+        .hero-bg {
+            background-image: url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&q=80&w=1920');
+            background-size: cover;
+            background-position: center 30%;
+        }
+
+        /* =============================================
+           セクション区切り装飾
+        ============================================= */
+        .section-label {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.625rem;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #c9a96e;
+        }
+
+        /* =============================================
+           プロダクトカード
+        ============================================= */
+        .product-card {
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 48px rgba(20, 28, 26, 0.14);
+        }
+
+        /* =============================================
+           検品ステップカード
+        ============================================= */
+        .step-card {
+            transition: border-color 0.35s ease, background-color 0.35s ease;
+        }
+        .step-card:hover {
+            border-color: rgba(201, 169, 110, 0.45);
+            background-color: rgba(61, 82, 68, 0.12);
+        }
+
+        /* =============================================
+           テーブル行
+        ============================================= */
+        .outline-row {
+            transition: background-color 0.25s ease;
+        }
+        .outline-row:hover {
+            background-color: rgba(255,255,255,0.04);
+        }
+
+        /* =============================================
+           スクロールインジケーター
+        ============================================= */
+        @keyframes scrollDown {
+            0%   { transform: translateY(0); opacity: 1; }
+            60%  { transform: translateY(8px); opacity: 0.3; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .scroll-indicator { animation: scrollDown 1.8s ease-in-out infinite; }
+
+        /* =============================================
+           ゴールドグラデーションテキスト
+        ============================================= */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #e0c99a 0%, #c9a96e 50%, #9a7a4a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* =============================================
+           ボーダーアニメーション（コンセプトカード）
+        ============================================= */
+        .feature-card {
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.35s ease;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(201,169,110,0.5), transparent 60%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        .feature-card:hover {
+            box-shadow: 0 8px 32px rgba(201, 169, 110, 0.12);
+        }
+
+        /* =============================================
+           フッターリンク
+        ============================================= */
+        .footer-link {
+            transition: color 0.25s ease;
+        }
+        .footer-link:hover { color: #c9a96e; }
+
+        /* =============================================
+           モバイルメニュー
+        ============================================= */
+        #mobile-menu {
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.4s ease;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+        }
+        #mobile-menu.open {
+            max-height: 400px;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="font-sans">
+
+    <!-- =============================================
+         ヘッダー / ナビゲーション
+    ============================================= -->
+    <header id="main-header" class="fixed top-0 left-0 w-full z-50 bg-transparent">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+
+            <!-- ロゴ -->
+            <a href="#hero" class="flex items-center space-x-3 group">
+                <div class="w-9 h-9 rounded-full bg-cam-gold/10 border border-cam-gold/30 flex items-center justify-center group-hover:bg-cam-gold/20 transition-colors duration-300">
+                    <i class="fa-solid fa-camera-retro text-cam-gold text-sm"></i>
+                </div>
+                <div class="leading-none">
+                    <span class="block font-display text-xl font-semibold tracking-widest text-white">おさんぽ</span>
+                    <span class="block text-[8px] font-sans font-semibold tracking-ultra text-cam-gold/80 uppercase mt-0.5">Camera &amp; Lens Specialists</span>
+                </div>
+            </a>
+
+            <!-- デスクトップナビ -->
+            <nav class="hidden md:flex items-center space-x-10">
+                <a href="#hero"    class="nav-link text-[11px] font-semibold tracking-widest text-white/80 hover:text-white transition-colors duration-200">Home</a>
+                <a href="#concept" class="nav-link text-[11px] font-semibold tracking-widest text-white/80 hover:text-white transition-colors duration-200">Concept</a>
+                <a href="#quality" class="nav-link text-[11px] font-semibold tracking-widest text-white/80 hover:text-white transition-colors duration-200">Quality</a>
+                <a href="#products" class="nav-link text-[11px] font-semibold tracking-widest text-white/80 hover:text-white transition-colors duration-200">Products</a>
+                <a href="#outline" class="nav-link text-[11px] font-semibold tracking-widest text-white/80 hover:text-white transition-colors duration-200">Company</a>
+            </nav>
+
+            <!-- モバイルハンバーガー -->
+            <button id="menu-btn" class="md:hidden text-white/80 hover:text-cam-gold transition-colors duration-200 focus:outline-none" aria-label="Menu">
+                <i class="fa-solid fa-bars text-lg" id="menu-icon"></i>
+            </button>
+        </div>
+
+        <!-- モバイルメニュー -->
+        <div id="mobile-menu" class="md:hidden bg-cam-darker/97 backdrop-blur-lg border-t border-cam-gold/10 px-6">
+            <div class="py-6 space-y-1">
+                <a href="#hero"     class="block text-sm font-semibold tracking-widest text-white/70 hover:text-cam-gold transition-colors duration-200 py-3 border-b border-white/5">Home</a>
+                <a href="#concept"  class="block text-sm font-semibold tracking-widest text-white/70 hover:text-cam-gold transition-colors duration-200 py-3 border-b border-white/5">Concept</a>
+                <a href="#quality"  class="block text-sm font-semibold tracking-widest text-white/70 hover:text-cam-gold transition-colors duration-200 py-3 border-b border-white/5">Quality</a>
+                <a href="#products" class="block text-sm font-semibold tracking-widest text-white/70 hover:text-cam-gold transition-colors duration-200 py-3 border-b border-white/5">Products</a>
+                <a href="#outline"  class="block text-sm font-semibold tracking-widest text-white/70 hover:text-cam-gold transition-colors duration-200 py-3">Company</a>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- =============================================
+         ヒーローセクション
+    ============================================= -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden noise">
+        <!-- 背景画像 -->
+        <div class="absolute inset-0 hero-bg"></div>
+        <!-- グラデーションオーバーレイ -->
+        <div class="absolute inset-0 bg-gradient-to-b from-cam-darker/70 via-cam-dark/60 to-cam-darker/90"></div>
+        <!-- 左からの光彩 -->
+        <div class="absolute inset-0 bg-gradient-to-r from-cam-darker/40 via-transparent to-transparent"></div>
+
+        <div class="relative z-10 max-w-5xl mx-auto px-6 lg:px-10 text-center py-32">
+
+            <!-- バッジ -->
+            <div class="reveal inline-flex items-center space-x-2.5 border border-cam-gold/30 bg-cam-dark/60 backdrop-blur-sm px-5 py-2 rounded-full mb-10">
+                <span class="w-1.5 h-1.5 rounded-full bg-cam-gold animate-pulse"></span>
+                <span class="section-label" style="color:#c9a96e;">Genuine Quality · Japanese Vintage</span>
+            </div>
+
+            <!-- メインキャッチコピー -->
+            <h1 class="reveal reveal-delay-1 font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-light text-white leading-[1.1] tracking-wide mb-8">
+                カメラと歩く、<br>
+                <em class="not-italic text-gold-gradient">日常をきりとる。</em>
+            </h1>
+
+            <!-- サブコピー -->
+            <p class="reveal reveal-delay-2 font-serif text-sm md:text-base text-white/60 font-light max-w-xl mx-auto leading-loose mb-12">
+                一台一台に宿る、時を越えた技術と記憶。<br>
+                「おさんぽ」は、丁寧に検品を重ねた確かな名機を、<br>
+                日本から世界へ、次の世代へと繋ぎます。
+            </p>
+
+            <!-- CTAボタン -->
+            <div class="reveal reveal-delay-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#concept"
+                   class="group inline-flex items-center space-x-2.5 px-8 py-4 bg-cam-gold hover:bg-cam-goldlt text-cam-darker font-semibold text-xs tracking-widest rounded-none transition-all duration-300 shadow-lg shadow-cam-gold/20">
+                    <span>「おさんぽ」のこだわりを知る</span>
+                    <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1.5 transition-transform duration-300"></i>
+                </a>
+                <a href="#products"
+                   class="inline-flex items-center space-x-2 px-8 py-4 border border-white/25 hover:border-cam-gold/60 text-white/80 hover:text-white font-semibold text-xs tracking-widest rounded-none transition-all duration-300">
+                    <span>取扱カテゴリー</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- スクロールインジケーター -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 text-center hidden md:block">
+            <span class="section-label block mb-3" style="color:rgba(201,169,110,0.6);">Scroll</span>
+            <div class="scroll-indicator mx-auto w-px h-10 bg-gradient-to-b from-cam-gold/60 to-transparent"></div>
+        </div>
+    </section>
+
+
+    <!-- =============================================
+         ブランドコンセプトセクション
+    ============================================= -->
+    <section id="concept" class="py-28 md:py-36 bg-cam-cream relative overflow-hidden">
+        <!-- 右上の装飾円 -->
+        <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full border border-cam-gold/8 pointer-events-none"></div>
+        <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full border border-cam-gold/6 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 xl:gap-24 items-center">
+
+                <!-- テキストコンテンツ -->
+                <div class="lg:col-span-7 space-y-10">
+
+                    <div class="reveal space-y-4">
+                        <span class="section-label">Our Identity</span>
+                        <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-light text-cam-dark leading-[1.15] tracking-wide">
+                            技術への敬意と、<br>
+                            写真を愛する心から。
+                        </h2>
+                        <span class="gold-line mt-2"></span>
+                    </div>
+
+                    <div class="reveal reveal-delay-1 font-serif text-sm md:text-[15px] leading-[2] text-slate-600 space-y-6">
+                        <p>
+                            かつて日本の優れたクラフトマンシップから生み出されたフィルムカメラや高品質な交換レンズは、時代を経てもなお、独特の風合いと圧倒的な堅牢性を持っています。
+                        </p>
+                        <p>
+                            中古カメラ市場では、型番が同じであっても外観のスレ、レンズ内部の曇り、シャッタースピードの微細なズレなど、その状態は千差万別です。「おさんぽ」は、古物商としての確固たる責任に基づき、すべての機材を徹底的に検品しています。
+                        </p>
+                        <p>
+                            単にモノを右から左へ流すのではなく、そのカメラが歩んできたストーリーを大切にし、外観の磨き上げ、光学状態の把握、動作の徹底検証を重ねます。購入される方が安心して、まるで親しい相棒とお散歩に出かけるときのようなワクワク感をお届けすることが、私たちの使命です。
+                        </p>
+                    </div>
+
+                    <!-- 特徴カード -->
+                    <div class="reveal reveal-delay-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="feature-card bg-white p-6 rounded-xl border border-cam-gold/15 shadow-sm">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-8 h-8 rounded-lg bg-cam-dark flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-stamp text-cam-gold text-xs"></i>
+                                </div>
+                                <h4 class="font-semibold text-sm text-cam-dark tracking-wide">古物商許可取得</h4>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed font-serif">法令に基づき、適正かつ公正に仕入れと販売を行っています。</p>
+                        </div>
+                        <div class="feature-card bg-white p-6 rounded-xl border border-cam-gold/15 shadow-sm">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-8 h-8 rounded-lg bg-cam-dark flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-globe text-cam-gold text-xs"></i>
+                                </div>
+                                <h4 class="font-semibold text-sm text-cam-dark tracking-wide">国内外へのグローバル配送</h4>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed font-serif">日本が誇るカメラ技術を海外コレクターへも丁寧にお届け。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ビジュアル -->
+                <div class="lg:col-span-5 reveal reveal-delay-1">
+                    <div class="relative">
+                        <!-- メイン画像 -->
+                        <div class="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl">
+                            <img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&q=80&w=800"
+                                 alt="Vintage camera lens closeup"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                                 onerror="this.src='https://placehold.co/800x1000/1a2421/c5a880?text=Premium+Camera'">
+                            <!-- 内側フレーム -->
+                            <div class="absolute inset-5 border border-white/15 rounded-xl pointer-events-none"></div>
+                            <!-- グラデーションオーバーレイ -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-cam-dark/80 via-transparent to-transparent"></div>
+                        </div>
+
+                        <!-- オーナーメッセージカード -->
+                        <div class="absolute bottom-0 left-0 right-0 translate-y-1/4 mx-6">
+                            <div class="bg-cam-darker/95 backdrop-blur-md p-6 rounded-2xl border border-cam-gold/20 shadow-2xl">
+                                <span class="section-label block mb-3">Owner Message</span>
+                                <blockquote class="font-serif text-xs text-white/75 leading-relaxed">
+                                    「ファインダーを通すと、見慣れたいつもの道が少し違って見える。そのささやかな感動を、確実な動作保証とともにお届けします。」
+                                </blockquote>
+                                <cite class="block text-right mt-4 text-[11px] font-sans font-semibold text-cam-gold not-italic tracking-wider">— 代表 北村鉄</cite>
+                            </div>
+                        </div>
+
+                        <!-- 装飾：右上の小さい四角 -->
+                        <div class="absolute -top-4 -right-4 w-24 h-24 border border-cam-gold/20 rounded-lg pointer-events-none"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- =============================================
+         3ステップ検品クオリティセクション
+    ============================================= -->
+    <section id="quality" class="py-28 md:py-36 bg-cam-dark text-white relative overflow-hidden">
+        <!-- 背景テクスチャ -->
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&q=80&w=1600')] bg-cover bg-center opacity-[0.04]"></div>
+        <!-- 装飾グラデーション -->
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-cam-gold/30 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-cam-gold/30 to-transparent"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
+
+            <!-- セクション見出し -->
+            <div class="reveal text-center max-w-3xl mx-auto mb-20 space-y-5">
+                <span class="section-label">Our Professionalism</span>
+                <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-light tracking-wide leading-[1.15]">
+                    一貫した徹底検品と<br>品質管理
+                </h2>
+                <div class="w-8 h-px bg-cam-gold mx-auto"></div>
+                <p class="font-serif text-sm text-white/50 font-light leading-relaxed">
+                    お買い上げいただく中古品の一点一点は、同じものが存在しません。<br>当事業では、仕入れ後に外観・光学・動作のすべての項目について、プロの目による厳格な確認を行います。
+                </p>
+            </div>
+
+            <!-- 検品ステップ -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+
+                <!-- ステップ 1 -->
+                <div class="reveal step-card bg-cam-charcoal/50 border border-white/8 rounded-2xl p-8 flex flex-col">
+                    <div class="flex justify-between items-start mb-8">
+                        <div class="w-12 h-12 rounded-xl bg-cam-sage/40 border border-cam-gold/20 flex items-center justify-center">
+                            <i class="fa-solid fa-eye text-cam-gold text-lg"></i>
+                        </div>
+                        <span class="font-display text-6xl font-light text-white/6 leading-none select-none">01</span>
+                    </div>
+                    <h3 class="font-serif font-semibold text-base text-white mb-4 tracking-wide">外観の確認・清掃</h3>
+                    <p class="font-serif text-xs text-white/50 leading-relaxed flex-1 mb-6">
+                        ボディのスレ、キズ、塗装剥がれ、革の浮きなどを隈なくチェック。ホコリを丹念にブロアー等で取り除き、アルコールや専用のクレンジングで美しく磨き上げます。
+                    </p>
+                    <div class="border-t border-white/8 pt-5">
+                        <span class="section-label block mb-2">Checkpoint</span>
+                        <span class="text-xs text-white/40 font-serif">アタリの有無・マウント歪み・印字かすれ</span>
+                    </div>
+                </div>
+
+                <!-- ステップ 2 -->
+                <div class="reveal reveal-delay-1 step-card bg-cam-charcoal/50 border border-white/8 rounded-2xl p-8 flex flex-col">
+                    <div class="flex justify-between items-start mb-8">
+                        <div class="w-12 h-12 rounded-xl bg-cam-sage/40 border border-cam-gold/20 flex items-center justify-center">
+                            <i class="fa-solid fa-magnifying-glass text-cam-gold text-lg"></i>
+                        </div>
+                        <span class="font-display text-6xl font-light text-white/6 leading-none select-none">02</span>
+                    </div>
+                    <h3 class="font-serif font-semibold text-base text-white mb-4 tracking-wide">光学レンズの透過度検品</h3>
+                    <p class="font-serif text-xs text-white/50 leading-relaxed flex-1 mb-6">
+                        強力なLEDライトを透過させ、ファインダー内部やレンズのクモリ、カビ、バルサム切れ、チリの混入をチェック。撮影への影響を正確に確認します。
+                    </p>
+                    <div class="border-t border-white/8 pt-5">
+                        <span class="section-label block mb-2">Checkpoint</span>
+                        <span class="text-xs text-white/40 font-serif">カビ・クモリ・拭きキズ・絞り羽根の油染み</span>
+                    </div>
+                </div>
+
+                <!-- ステップ 3 -->
+                <div class="reveal reveal-delay-2 step-card bg-cam-charcoal/50 border border-white/8 rounded-2xl p-8 flex flex-col">
+                    <div class="flex justify-between items-start mb-8">
+                        <div class="w-12 h-12 rounded-xl bg-cam-sage/40 border border-cam-gold/20 flex items-center justify-center">
+                            <i class="fa-solid fa-sliders text-cam-gold text-lg"></i>
+                        </div>
+                        <span class="font-display text-6xl font-light text-white/6 leading-none select-none">03</span>
+                    </div>
+                    <h3 class="font-serif font-semibold text-base text-white mb-4 tracking-wide">緻密な実動作テスト</h3>
+                    <p class="font-serif text-xs text-white/50 leading-relaxed flex-1 mb-6">
+                        シャッターの各速度のバルブ動作、露出計の作動状態、二重像のズレ、絞り羽根の粘り、ヘリコイドの適度なトルク感などを実機テストします。
+                    </p>
+                    <div class="border-t border-white/8 pt-5">
+                        <span class="section-label block mb-2">Checkpoint</span>
+                        <span class="text-xs text-white/40 font-serif">シャッタースピード変化・露出計精度・ヘリコイド</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 信頼の誓い -->
+            <div class="reveal reveal-delay-3 mt-12 bg-gradient-to-r from-cam-sage/20 to-cam-charcoal/60 border border-cam-gold/15 rounded-2xl p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="flex items-start space-x-5">
+                    <div class="w-10 h-10 rounded-xl bg-cam-gold/10 border border-cam-gold/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <i class="fa-solid fa-camera text-cam-gold text-sm"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-serif font-semibold text-white text-sm mb-1.5 tracking-wide">安心を形にする「正確な商品説明」</h4>
+                        <p class="text-xs text-white/45 font-serif leading-relaxed">お届けする商品写真には傷を隠すような加工は行わず、マイナスな状態も正直に表記・撮影します。</p>
+                    </div>
+                </div>
+                <div class="flex-shrink-0 md:border-l md:border-cam-gold/15 md:pl-8">
+                    <span class="section-label">一貫管理による高いクオリティ</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- =============================================
+         取扱商品紹介セクション
+    ============================================= -->
+    <section id="products" class="py-28 md:py-36 bg-cam-ivory relative overflow-hidden">
+        <!-- 左下の装飾 -->
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full border border-cam-gold/8 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
+
+            <!-- セクション見出し -->
+            <div class="reveal flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                <div class="space-y-4">
+                    <span class="section-label">Our Products &amp; Focus</span>
+                    <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-light text-cam-dark leading-none tracking-wide">
+                        主な取扱<br>ラインナップ
+                    </h2>
+                    <span class="gold-line"></span>
+                </div>
+                <p class="font-serif text-sm text-slate-500 max-w-sm leading-relaxed">
+                    フィルムカメラから最新デジタル機、オールドレンズ、関連アクセサリーまで、国内・海外を問わず、様々なニーズに応える名機を厳選して仕入れています。
+                </p>
+            </div>
+
+            <!-- カテゴリーカード -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                <!-- カテゴリ 1：フィルムカメラ -->
+                <div class="reveal product-card bg-white rounded-2xl overflow-hidden shadow-md border border-cam-gold/10 flex flex-col">
+                    <div class="relative aspect-square overflow-hidden bg-slate-100">
+                        <img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&q=80&w=600"
+                             alt="Film Cameras"
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-600"
+                             onerror="this.src='https://placehold.co/600x600/1a2421/c5a880?text=Film+Camera'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-cam-dark/40 to-transparent"></div>
+                        <div class="absolute top-4 left-4 bg-cam-dark/90 backdrop-blur-sm text-cam-gold text-[9px] uppercase font-bold tracking-widest px-3 py-1.5 rounded-sm">
+                            Vintage
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="font-serif font-semibold text-sm text-cam-dark mb-2 tracking-wide">フィルムカメラ</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed font-serif flex-1">
+                            レンジファインダーから一眼レフ、クラシックな二眼レフまで。確実な整備検品を行った上でご案内しています。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- カテゴリ 2：デジタル一眼 -->
+                <div class="reveal reveal-delay-1 product-card bg-white rounded-2xl overflow-hidden shadow-md border border-cam-gold/10 flex flex-col">
+                    <div class="relative aspect-square overflow-hidden bg-slate-100">
+                        <img src="https://images.unsplash.com/photo-1495707902641-75cac588d2e9?auto=format&fit=crop&q=80&w=600"
+                             alt="Digital SLR Cameras"
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-600"
+                             onerror="this.src='https://placehold.co/600x600/1a2421/c5a880?text=Digital+Camera'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-cam-dark/40 to-transparent"></div>
+                        <div class="absolute top-4 left-4 bg-cam-dark/90 backdrop-blur-sm text-cam-gold text-[9px] uppercase font-bold tracking-widest px-3 py-1.5 rounded-sm">
+                            Modern
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="font-serif font-semibold text-sm text-cam-dark mb-2 tracking-wide">デジタル一眼 / ミラーレス</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed font-serif flex-1">
+                            信頼性の高いセンサー動作とシャッター、各種接続端子テストなどを経た実用品をセレクト。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- カテゴリ 3：交換レンズ -->
+                <div class="reveal reveal-delay-2 product-card bg-white rounded-2xl overflow-hidden shadow-md border border-cam-gold/10 flex flex-col">
+                    <div class="relative aspect-square overflow-hidden bg-slate-100">
+                        <img src="lucas-favre-zae9zxwLbrA-unsplash.jpg"
+                             alt="Camera Lenses"
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-600"
+                             onerror="this.src='https://placehold.co/600x600/1a2421/c5a880?text=Lenses'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-cam-dark/40 to-transparent"></div>
+                        <div class="absolute top-4 left-4 bg-cam-dark/90 backdrop-blur-sm text-cam-gold text-[9px] uppercase font-bold tracking-widest px-3 py-1.5 rounded-sm">
+                            Optics
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="font-serif font-semibold text-sm text-cam-dark mb-2 tracking-wide">交換レンズ / オールドレンズ</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed font-serif flex-1">
+                            国産の伝説的レンズや、独特のボケ味が魅力のオールドレンズ。カビ・クモリのない高い透過度にこだわります。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- カテゴリ 4：アクセサリー -->
+                <div class="reveal reveal-delay-3 product-card bg-white rounded-2xl overflow-hidden shadow-md border border-cam-gold/10 flex flex-col">
+                    <div class="relative aspect-square overflow-hidden bg-slate-100">
+                        <img src="lucas-favre-4x-67z_TaGo-unsplash.jpg"
+                             alt="Accessories"
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-600"
+                             onerror="this.src='https://placehold.co/600x600/1a2421/c5a880?text=Accessories'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-cam-dark/40 to-transparent"></div>
+                        <div class="absolute top-4 left-4 bg-cam-dark/90 backdrop-blur-sm text-cam-gold text-[9px] uppercase font-bold tracking-widest px-3 py-1.5 rounded-sm">
+                            Gear
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="font-serif font-semibold text-sm text-cam-dark mb-2 tracking-wide">カメラ周辺機器 / アクセサリー</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed font-serif flex-1">
+                            露出計、三脚、フラッシュ、希少なビンテージストラップや専用ケース、フードなども幅広く扱っています。
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 国際配送バナー -->
+            <div class="reveal mt-14 bg-cam-dark rounded-2xl p-10 md:p-12 text-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=1200')] bg-cover bg-center opacity-5"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-center space-x-3 text-cam-gold mb-5">
+                        <i class="fa-solid fa-earth-americas text-2xl"></i>
+                        <i class="fa-solid fa-arrow-right text-xs opacity-50"></i>
+                        <i class="fa-solid fa-plane text-xl"></i>
+                    </div>
+                    <h4 class="font-display text-2xl md:text-3xl font-light text-white tracking-wide mb-4">世界中に届ける、日本の技術</h4>
+                    <p class="font-serif text-xs text-white/50 leading-relaxed max-w-lg mx-auto">
+                        海外において需要の高い日本製中古カメラ・レンズの輸出販売体制を整えております。衝撃や温度変化に耐える、厳重な梱包と迅速な国際輸送プロセスを通じ、世界中の写真愛好家へと送り届けます。
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- =============================================
+         事業概要セクション
+    ============================================= -->
+    <section id="outline" class="py-28 md:py-36 bg-cam-darker text-white relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-cam-gold/25 to-transparent"></div>
+
+        <div class="max-w-4xl mx-auto px-6 lg:px-10 relative z-10">
+
+            <!-- セクション見出し -->
+            <div class="reveal text-center mb-16 space-y-4">
+                <span class="section-label">About Us</span>
+                <h2 class="font-display text-4xl md:text-5xl font-light tracking-wide">事業概要</h2>
+                <div class="w-8 h-px bg-cam-gold mx-auto"></div>
+            </div>
+
+            <!-- 事業概要テーブル -->
+            <div class="reveal bg-cam-charcoal/40 border border-cam-gold/15 rounded-2xl overflow-hidden backdrop-blur-sm shadow-2xl">
+                <div class="divide-y divide-white/6 font-serif text-sm">
+
+                    <div class="outline-row grid grid-cols-1 md:grid-cols-4 px-8 py-6">
+                        <div class="text-cam-gold font-semibold text-xs tracking-widest uppercase md:col-span-1 mb-2 md:mb-0 pt-0.5">屋号</div>
+                        <div class="text-white font-semibold text-lg tracking-widest md:col-span-3 font-display">おさんぽ</div>
+                    </div>
+
+                    <div class="outline-row grid grid-cols-1 md:grid-cols-4 px-8 py-6">
+                        <div class="text-cam-gold font-semibold text-xs tracking-widest uppercase md:col-span-1 mb-2 md:mb-0 pt-0.5">代表者</div>
+                        <div class="text-white/85 md:col-span-3">北村 鉄</div>
+                    </div>
+
+                    <div class="outline-row grid grid-cols-1 md:grid-cols-4 px-8 py-6">
+                        <div class="text-cam-gold font-semibold text-xs tracking-widest uppercase md:col-span-1 mb-2 md:mb-0 pt-0.5">所在地</div>
+                        <div class="text-white/85 md:col-span-3 leading-relaxed">
+                            〒213-0032 神奈川県川崎市高津区久地
+                        </div>
+                    </div>
+
+                    <div class="outline-row grid grid-cols-1 md:grid-cols-4 px-8 py-6">
+                        <div class="text-cam-gold font-semibold text-xs tracking-widest uppercase md:col-span-1 mb-2 md:mb-0 pt-0.5">事業内容</div>
+                        <div class="text-white/70 md:col-span-3 space-y-2 text-xs leading-relaxed">
+                            <p>・中古カメラ・交換レンズ・関連機材の仕入れ・検品・販売（国内・海外）</p>
+                            <p>・オンラインを通じた中古カメラ小売事業および海外向け販売業務</p>
+                            <p>・カメラ機材一貫管理（仕入れ、光学検品、状態表記撮影、カスタマーサポート、精密梱包発送）</p>
+                        </div>
+                    </div>
+
+                    <div class="outline-row grid grid-cols-1 md:grid-cols-4 px-8 py-6">
+                        <div class="text-cam-gold font-semibold text-xs tracking-widest uppercase md:col-span-1 mb-2 md:mb-0 pt-0.5">古物商許可番号</div>
+                        <div class="text-white/70 md:col-span-3 text-xs leading-relaxed tracking-wider">
+                            神奈川県公安委員会許可 第000000000000号（※デモ記載）
+                            <span class="block text-[10px] text-white/35 mt-1.5">法令を遵守し、健全かつ信頼いただける運営体制の構築に努めています。</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- マッププレースホルダー -->
+            <div class="reveal mt-10 rounded-2xl overflow-hidden border border-cam-gold/15 h-52 relative shadow-xl group">
+                <div class="w-full h-full bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=1000')] bg-cover bg-center filter grayscale group-hover:scale-105 transition-transform duration-700 opacity-20"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                    <div class="w-10 h-10 rounded-full bg-cam-gold/10 border border-cam-gold/30 flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-map-location-dot text-cam-gold text-sm"></i>
+                    </div>
+                    <p class="font-serif font-semibold text-sm text-white mb-1">神奈川県川崎市高津区久地</p>
+                    <p class="text-[10px] text-white/35 font-serif">※事務所・倉庫につき、一般店舗としての対面販売は行っておりません。</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- =============================================
+         フッター
+    ============================================= -->
+    <footer class="bg-cam-darker border-t border-cam-gold/10 py-14">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+            <div class="flex flex-col md:flex-row items-center md:items-start justify-between gap-10 mb-10">
+
+                <!-- ブランドロゴ -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-cam-gold/10 border border-cam-gold/25 flex items-center justify-center">
+                        <i class="fa-solid fa-camera-retro text-cam-gold text-xs"></i>
+                    </div>
+                    <div>
+                        <span class="block font-display text-lg font-semibold tracking-widest text-white">おさんぽ</span>
+                        <span class="block text-[8px] font-sans font-semibold tracking-ultra text-cam-gold/60 uppercase mt-0.5">Camera &amp; Lens Specialists</span>
+                    </div>
+                </div>
+
+                <!-- ナビリンク -->
+                <nav class="flex flex-wrap justify-center md:justify-end gap-x-8 gap-y-2">
+                    <a href="#hero"     class="footer-link text-[11px] font-semibold tracking-widest text-white/40 uppercase">Home</a>
+                    <a href="#concept"  class="footer-link text-[11px] font-semibold tracking-widest text-white/40 uppercase">Concept</a>
+                    <a href="#quality"  class="footer-link text-[11px] font-semibold tracking-widest text-white/40 uppercase">Quality</a>
+                    <a href="#products" class="footer-link text-[11px] font-semibold tracking-widest text-white/40 uppercase">Products</a>
+                    <a href="#outline"  class="footer-link text-[11px] font-semibold tracking-widest text-white/40 uppercase">Company</a>
+                </nav>
+            </div>
+
+            <!-- キャッチコピー -->
+            <p class="text-center font-serif text-[11px] text-white/30 leading-relaxed max-w-md mx-auto mb-10">
+                お散歩に出かけるときのような軽やかで輝かしい出会いを、カメラとともに。<br>
+                「おさんぽ」は、中古カメラ機器の安全で信頼のおけるバリューチェーンを提供します。
+            </p>
+
+            <!-- コピーライト -->
+            <div class="border-t border-white/6 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-white/25 font-sans">
+                <span>&copy; 2026 おさんぽ All Rights Reserved.</span>
+                <span class="footer-link">神奈川県公安委員会 古物商許可証取得済</span>
+            </div>
+
+        </div>
+    </footer>
+
+
+    <!-- =============================================
+         JavaScript
+    ============================================= -->
+    <script>
+        // =============================================
+        // ヘッダー：スクロール時にスタイル変更
+        // =============================================
+        const header = document.getElementById('main-header');
+        const onScroll = () => {
+            if (window.scrollY > 60) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll(); // 初期実行
+
+        // =============================================
+        // モバイルメニュー開閉
+        // =============================================
+        const menuBtn    = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon   = document.getElementById('menu-icon');
+
+        menuBtn.addEventListener('click', () => {
+            const isOpen = mobileMenu.classList.contains('open');
+            mobileMenu.classList.toggle('open', !isOpen);
+            menuIcon.className = isOpen
+                ? 'fa-solid fa-bars text-lg'
+                : 'fa-solid fa-xmark text-lg';
+        });
+
+        // リンククリック時にメニューを閉じる
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('open');
+                menuIcon.className = 'fa-solid fa-bars text-lg';
+            });
+        });
+
+        // =============================================
+        // スクロールアニメーション（Intersection Observer）
+        // =============================================
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+    </script>
+
+</body>
+</html>
